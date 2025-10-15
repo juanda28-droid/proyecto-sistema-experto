@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Experto: Árbol de Decisiones para Delitos Informáticos (Ley 1273/2009)</title>
+     <link rel="stylesheet" href="styleformulario.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Sistema Experto: Árbol de Decisiones</h1>
+        <p class="intro">Responde secuencialmente para identificar el artículo aplicable (Ley 1273/2009).</p>
+        
+        <!-- Barra de Progreso Dinámica -->
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        
+        <form id="decisionForm">
+            <!-- Pregunta 1: Punto de entrada - ¿Involucra acceso no autorizado? --> 
+            <div class="question active" id="q1">
+                <h3>1. ¿El escenario involucra acceso no autorizado a un sistema informático? (IF: Acceso sin permiso)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q1" value="si"><span>Sí → Posible 269A (Acceso abusivo)</span></label>
+                    <label><input type="radio" name="q1" value="no"><span>No → Siguiente</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="nextQuestion(1)">Siguiente</button>
+            </div>
+
+            <!-- Pregunta 2: Ramificación de 269A -->
+            <div class="question" id="q2">
+                <h3>2. ¿El acceso causó daño o alteración de datos? (IF: Acceso + Daño THEN 269D)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q2" value="si"><span>Sí → 269D (Daño informático)</span></label>
+                    <label><input type="radio" name="q2" value="no"><span>No → 269A confirmado</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="nextQuestion(2)">Siguiente</button>
+                <button type="button" class="back-btn next-btn" onclick="prevQuestion(2)">Atrás</button>
+            </div>
+
+            <!-- Pregunta 3: Si no acceso, ¿Interceptación? -->
+            <div class="question" id="q3">
+                <h3>3. ¿Involucra interceptar o espiar datos en tránsito? (IF: Espiar THEN 269C)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q3" value="si"><span>Sí → 269C (Interceptación)</span></label>
+                    <label><input type="radio" name="q3" value="no"><span>No → Siguiente</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="nextQuestion(3)">Siguiente</button>
+                <button type="button" class="back-btn next-btn" onclick="prevQuestion(3)">Atrás</button>
+            </div>
+
+            <!-- Pregunta 4: Ramificación de 269C -->
+            <div class="question" id="q4">
+                <h3>4. ¿La interceptación involucró datos personales sin consentimiento? (IF: Intercept + Datos personales THEN 269E)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q4" value="si"><span>Sí → 269E (Violación de datos)</span></label>
+                    <label><input type="radio" name="q4" value="no"><span>No → 269C confirmado</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="nextQuestion(4)">Siguiente</button>
+                <button type="button" class="back-btn next-btn" onclick="prevQuestion(4)">Atrás</button>
+            </div>
+
+            <!-- Pregunta 5: ¿Software malicioso? -->
+            <div class="question" id="q5">
+                <h3>5. ¿Se usó, creó o distribuyó software malicioso (virus, malware)? (IF: Malware THEN 269D)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q5" value="si"><span>Sí → 269D (Software malicioso)</span></label>
+                    <label><input type="radio" name="q5" value="no"><span>No → Siguiente</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="nextQuestion(5)">Siguiente</button>
+                <button type="button" class="back-btn next-btn" onclick="prevQuestion(5)">Atrás</button>
+            </div>
+
+            <!-- Pregunta 6: Ramificación de 269D -->
+            <div class="question" id="q6">
+                <h3>6. ¿El malware se usó para suplantar identidad o sitios? (IF: Malware + Suplantación THEN 269G)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q6" value="si"><span>Sí → 269G (Suplantación)</span></label>
+                    <label><input type="radio" name="q6" value="no"><span>No → 269D confirmado</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="nextQuestion(6)">Siguiente</button>
+                <button type="button" class="back-btn next-btn" onclick="prevQuestion(6)">Atrás</button>
+            </div>
+
+            <!-- Pregunta 7: ¿Violación de datos personales? -->
+            <div class="question" id="q7">
+                <h3>7. ¿Se obtuvieron, vendieron o divulgaron datos personales sin permiso? (IF: Datos personales THEN 269E)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q7" value="si"><span>Sí → 269E</span></label>
+                    <label><input type="radio" name="q7" value="no"><span>No → Siguiente</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="nextQuestion(7)">Siguiente</button>
+                <button type="button" class="back-btn next-btn" onclick="prevQuestion(7)">Atrás</button>
+            </div>
+
+            <!-- Pregunta 8: Ramificación de 269E -->
+            <div class="question" id="q8">
+                <h3>8. ¿La violación involucró suplantación de identidad? (IF: Datos + Suplantación THEN 269F)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q8" value="si"><span>Sí → 269F (Suplantación identidad)</span></label>
+                    <label><input type="radio" name="q8" value="no"><span>No → 269E confirmado</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="nextQuestion(8)">Siguiente</button>
+                <button type="button" class="back-btn next-btn" onclick="prevQuestion(8)">Atrás</button>
+            </div>
+
+            <!-- Pregunta 9: ¿Suplantación de sitios/identidad? -->
+            <div class="question" id="q9">
+                <h3>9. ¿Se suplantó un sitio web o identidad para capturar datos? (IF: Suplantación THEN 269G)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q9" value="si"><span>Sí → 269G</span></label>
+                    <label><input type="radio" name="q9" value="no"><span>No → Siguiente</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="nextQuestion(9)">Siguiente</button>
+                <button type="button" class="back-btn next-btn" onclick="prevQuestion(9)">Atrás</button>
+            </div>
+
+            <!-- Pregunta 10: Ramificación de 269G -->
+            <div class="question" id="q10">
+                <h3>10. ¿La suplantación fue para hurto de medios o activos? (IF: Suplantación + Hurto THEN 269I)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q10" value="si"><span>Sí → 269I (Hurto informático)</span></label>
+                    <label><input type="radio" name="q10" value="no"><span>No → 269G confirmado</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="nextQuestion(10)">Siguiente</button>
+                <button type="button" class="back-btn next-btn" onclick="prevQuestion(10)">Atrás</button>
+            </div>
+
+            <!-- Pregunta 11: ¿Obstaculización? -->
+            <div class="question" id="q11">
+                <h3>11. ¿Se obstaculizó o bloqueó un sistema/red? (IF: Bloqueo THEN 269B)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q11" value="si"><span>Sí → 269B (Obstaculización)</span></label>
+                    <label><input type="radio" name="q11" value="no"><span>No → Siguiente</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="nextQuestion(11)">Siguiente</button>
+                <button type="button" class="back-btn next-btn" onclick="prevQuestion(11)">Atrás</button>
+            </div>
+
+            <!-- Pregunta 12: Ramif 269B -->
+            <div class="question" id="q12">
+                <h3>12. ¿El bloqueo fue con agravante económico? (IF: Bloqueo + Provecho THEN 269H)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q12" value="si"><span>Sí → 269H (Agravante)</span></label>
+                    <label><input type="radio" name="q12" value="no"><span>No → 269B confirmado</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="nextQuestion(12)">Siguiente</button>
+                <button type="button" class="back-btn next-btn" onclick="prevQuestion(12)">Atrás</button>
+            </div>
+
+            <!-- Pregunta 13: ¿Hurto de medios? -->
+            <div class="question" id="q13">
+                <h3>13. ¿Se hurtaron dispositivos o medios informáticos? (IF: Hurto físico THEN 269G)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q13" value="si"><span>Sí → 269G</span></label>
+                    <label><input type="radio" name="q13" value="no"><span>No → Siguiente</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="nextQuestion(13)">Siguiente</button>
+                <button type="button" class="back-btn next-btn" onclick="prevQuestion(13)">Atrás</button>
+            </div>
+
+            <!-- Pregunta 14: Ramif 269G (Hurto) -->
+            <div class="question" id="q14">
+                <h3>14. ¿El hurto fue digital (no físico)? (IF: Hurto digital THEN 269I)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q14" value="si"><span>Sí → 269I</span></label>
+                    <label><input type="radio" name="q14" value="no"><span>No → 269G confirmado</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="nextQuestion(14)">Siguiente</button>
+                <button type="button" class="back-btn next-btn" onclick="prevQuestion(14)">Atrás</button>
+            </div>
+
+            <!-- Pregunta 15: ¿Transferencia no autorizada? -->
+            <div class="question" id="q15">
+                <h3>15. ¿Se transfirieron activos o fondos sin consentimiento? (IF: Transferencia THEN 269H)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q15" value="si"><span>Sí → 269H</span></label>
+                    <label><input type="radio" name="q15" value="no"><span>No → Siguiente</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="nextQuestion(15)">Siguiente</button>
+                <button type="button" class="back-btn next-btn" onclick="prevQuestion(15)">Atrás</button>
+            </div>
+
+            <!-- Pregunta 16: Ramif 269H -->
+            <div class="question" id="q16">
+                <h3>16. ¿Hubo fraude en información legal? (IF: Transfer + Fraude THEN 269I)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q16" value="si"><span>Sí → 269I</span></label>
+                    <label><input type="radio" name="q16" value="no"><span>No → 269H confirmado</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="nextQuestion(16)">Siguiente</button>
+                <button type="button" class="back-btn next-btn" onclick="prevQuestion(16)">Atrás</button>
+            </div>
+
+            <!-- Pregunta 17: ¿Agravante general? -->
+            <div class="question" id="q17">
+                <h3>17. ¿Hubo agravante como provecho económico o terrorismo? (IF: Cualquier + Agravante THEN 269H)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q17" value="si"><span>Sí → Aplicar 269H</span></label>
+                    <label><input type="radio" name="q17" value="no"><span>No → Siguiente</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="nextQuestion(17)">Siguiente</button>
+                <button type="button" class="back-btn next-btn" onclick="prevQuestion(17)">Atrás</button>
+            </div>
+
+            <!-- Pregunta 18: Combinación acceso + malware -->
+            <div class="question" id="q18">
+                <h3>18. ¿Acceso + uso de malware? (IF: Acceso AND Malware THEN 269A + 269D)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q18" value="si"><span>Sí → 269A y 269D</span></label>
+                    <label><input type="radio" name="q18" value="no"><span>No → Siguiente</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="nextQuestion(18)">Siguiente</button>
+                <button type="button" class="back-btn next-btn" onclick="prevQuestion(18)">Atrás</button>
+            </div>
+
+            <!-- Pregunta 19: Intercept + suplantación -->
+            <div class="question" id="q19">
+                <h3>19. ¿Interceptación + suplantación? (IF: Intercept AND Suplant THEN 269C + 269G)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q19" value="si"><span>Sí → 269C y 269G</span></label>
+                    <label><input type="radio" name="q19" value="no"><span>No → Siguiente</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="nextQuestion(19)">Siguiente</button>
+                <button type="button" class="back-btn next-btn" onclick="prevQuestion(19)">Atrás</button>
+            </div>
+
+            <!-- Pregunta 20: Violación datos + hurto -->
+            <div class="question" id="q20">
+                <h3>20. ¿Violación datos + hurto? (IF: Datos AND Hurto THEN 269E + 269I)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q20" value="si"><span>Sí → 269E y 269I</span></label>
+                    <label><input type="radio" name="q20" value="no"><span>No → Siguiente</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="nextQuestion(20)">Siguiente</button>
+                <button type="button" class="back-btn next-btn" onclick="prevQuestion(20)">Atrás</button>
+            </div>
+
+            <!-- Pregunta 21: Obstaculización + agravante -->
+            <div class="question" id="q21">
+                <h3>21. ¿Obstaculización con agravante? (IF: Bloqueo AND Agrav THEN 269B + 269H)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q21" value="si"><span>Sí → 269B y 269H</span></label>
+                    <label><input type="radio" name="q21" value="no"><span>No → Siguiente</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="nextQuestion(21)">Siguiente</button>
+                <button type="button" class="back-btn next-btn" onclick="prevQuestion(21)">Atrás</button>
+            </div>
+
+            <!-- Pregunta 22: Suplantación + fraude -->
+            <div class="question" id="q22">
+                <h3>22. ¿Suplantación + fraude info legal? (IF: Suplant AND Fraude THEN 269G + 269I)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q22" value="si"><span>Sí → 269G y 269I</span></label>
+                    <label><input type="radio" name="q22" value="no"><span>No → Siguiente</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="nextQuestion(22)">Siguiente</button>
+                <button type="button" class="back-btn next-btn" onclick="prevQuestion(22)">Atrás</button>
+            </div>
+
+            <!-- Pregunta 23: Malware + violación datos -->
+            <div class="question" id="q23">
+                <h3>23. ¿Malware usado para violar datos? (IF: Malware AND Datos THEN 269D + 269E)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q23" value="si"><span>Sí → 269D y 269E</span></label>
+                    <label><input type="radio" name="q23" value="no"><span>No → Siguiente</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="nextQuestion(23)">Siguiente</button>
+                <button type="button" class="back-btn next-btn" onclick="prevQuestion(23)">Atrás</button>
+            </div>
+
+            <!-- Pregunta 24: Hurto + agravante -->
+            <div class="question" id="q24">
+                <h3>24. ¿Hurto con agravante de confianza? (IF: Hurto AND Confianza THEN 269I + 269H)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q24" value="si"><span>Sí → 269I y 269H</span></label>
+                    <label><input type="radio" name="q24" value="no"><span>No → Finalizar</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="showResults()">Finalizar Análisis</button>
+                <button type="button" class="back-btn next-btn" onclick="prevQuestion(24)">Atrás</button>
+            </div>
+
+            <!-- Pregunta 25: Pregunta final de confirmación -->
+            <div class="question" id="q25">
+                <h3>25. ¿Hay otros elementos (ej: terrorismo)? (IF: Otros THEN Agravante general 269H)</h3>
+                <div class="options">
+                    <label><input type="radio" name="q25" value="si"><span>Sí → Incluir 269H</span></label>
+                    <label><input type="radio" name="q25" value="no"><span>No → Completar</span></label>
+                </div>
+                <button type="button" class="next-btn" onclick="showResults()">Completar Análisis</button>
+                <button type="button" class="back-btn next-btn" onclick="prevQuestion(25)">Atrás</button>
+            </div>
+        </form>
+
+        <div id="results">
+            <h2>Análisis Completo</h2>
+            <p id="articleResult">Artículo(s) aplicable(s): <strong id="selectedArticle"></strong></p>
+            <p id="explanation">Explicación: Basado en tus respuestas, el sistema experto aplica la regla IF-THEN correspondiente.</p>
+            <button type="button" class="next-btn" onclick="resetForm()">Nuevo Análisis</button>
+        </div>
+    </div>
+
+    <script>
+        // Lógica del Sistema Experto: Árbol de decisiones IF-THEN actualizada con progreso y loading
+        let currentQuestion = 1;
+        let selectedArticles = []; // Acumulador de artículos
+        const totalQuestions = 25;
+
+        // Actualizar barra de progreso
+        function updateProgress() {
+            const progress = (currentQuestion / totalQuestions) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function nextQuestion(qNum) {
+            const selected = document.querySelector(`input[name="q${qNum}"]:checked`);
+            if (!selected) {
+                alert('Selecciona una opción.');
+                return;
+            }
+            const value = selected.value;
+            const btn = event.target;
+            btn.disabled = true;
+            btn.classList.add('loading');
+            btn.textContent = ''; // Ocultar texto durante loading
+
+            setTimeout(() => {
+                // Lógica IF-THEN completa
+                if (qNum === 1 && value === 'si') {
+                    selectedArticles.push('269A');
+                    currentQuestion = 2;
+                } else if (qNum === 1 && value === 'no') {
+                    currentQuestion = 3;
+                } else if (qNum === 2 && value === 'si') {
+                    selectedArticles.push('269D');
+                    showResults();
+                    return;
+                } else if (qNum === 2 && value === 'no') {
+                    currentQuestion = 3;
+                } else if (qNum === 3 && value === 'si') {
+                    selectedArticles.push('269C');
+                    currentQuestion = 4;
+                } else if (qNum === 3 && value === 'no') {
+                    currentQuestion = 5;
+                } else if (qNum === 4 && value === 'si') {
+                    selectedArticles.push('269E');
+                    showResults();
+                    return;
+                } else if (qNum === 4 && value === 'no') {
+                    currentQuestion = 5;
+                } else if (qNum === 5 && value === 'si') {
+                    selectedArticles.push('269D');
+                    currentQuestion = 6;
+                } else if (qNum === 5 && value === 'no') {
+                    currentQuestion = 7;
+                } else if (qNum === 6 && value === 'si') {
+                    selectedArticles.push('269G');
+                    showResults();
+                    return;
+                } else if (qNum === 6 && value === 'no') {
+                    currentQuestion = 7;
+                } else if (qNum === 7 && value === 'si') {
+                    selectedArticles.push('269E');
+                    currentQuestion = 8;
+                } else if (qNum === 7 && value === 'no') {
+                    currentQuestion = 9;
+                } else if (qNum === 8 && value === 'si') {
+                    selectedArticles.push('269F');
+                    showResults();
+                    return;
+                } else if (qNum === 8 && value === 'no') {
+                    currentQuestion = 9;
+                } else if (qNum === 9 && value === 'si') {
+                    selectedArticles.push('269G');
+                    currentQuestion = 10;
+                } else if (qNum === 9 && value === 'no') {
+                    currentQuestion = 11;
+                } else if (qNum === 10 && value === 'si') {
+                    selectedArticles.push('269I');
+                    showResults();
+                    return;
+                } else if (qNum === 10 && value === 'no') {
+                    currentQuestion = 11;
+                } else if (qNum === 11 && value === 'si') {
+                    selectedArticles.push('269B');
+                    currentQuestion = 12;
+                } else if (qNum === 11 && value === 'no') {
+                    currentQuestion = 13;
+                } else if (qNum === 12 && value === 'si') {
+                    selectedArticles.push('269H');
+                    showResults();
+                    return;
+                } else if (qNum === 12 && value === 'no') {
+                    currentQuestion = 13;
+                } else if (qNum === 13 && value === 'si') {
+                    selectedArticles.push('269G');
+                    currentQuestion = 14;
+                } else if (qNum === 13 && value === 'no') {
+                    currentQuestion = 15;
+                } else if (qNum === 14 && value === 'si') {
+                    selectedArticles.push('269I');
+                    showResults();
+                    return;
+                } else if (qNum === 14 && value === 'no') {
+                    currentQuestion = 15;
+                } else if (qNum === 15 && value === 'si') {
+                    selectedArticles.push('269H');
+                    currentQuestion = 16;
+                } else if (qNum === 15 && value === 'no') {
+                    currentQuestion = 17;
+                } else if (qNum === 16 && value === 'si') {
+                    selectedArticles.push('269I');
+                    showResults();
+                    return;
+                } else if (qNum === 16 && value === 'no') {
+                    currentQuestion = 17;
+                } else if (qNum === 17 && value === 'si') {
+                    selectedArticles.push('269H');
+                    currentQuestion = 18;
+                } else if (qNum === 17 && value === 'no') {
+                    currentQuestion = 18;
+                } else if (qNum === 18 && value === 'si') {
+                    selectedArticles.push('269A', '269D');
+                    currentQuestion = 19;
+                } else if (qNum === 18 && value === 'no') {
+                    currentQuestion = 19;
+                } else if (qNum === 19 && value === 'si') {
+                    selectedArticles.push('269C', '269G');
+                    currentQuestion = 20;
+                } else if (qNum === 19 && value === 'no') {
+                    currentQuestion = 20;
+                } else if (qNum === 20 && value === 'si') {
+                    selectedArticles.push('269E', '269I');
+                    currentQuestion = 21;
+                } else if (qNum === 20 && value === 'no') {
+                    currentQuestion = 21;
+                } else if (qNum === 21 && value === 'si') {
+                    selectedArticles.push('269B', '269H');
+                    currentQuestion = 22;
+                } else if (qNum === 21 && value === 'no') {
+                    currentQuestion = 22;
+                } else if (qNum === 22 && value === 'si') {
+                    selectedArticles.push('269G', '269I');
+                    currentQuestion = 23;
+                } else if (qNum === 22 && value === 'no') {
+                    currentQuestion = 23;
+                } else if (qNum === 23 && value === 'si') {
+                    selectedArticles.push('269D', '269E');
+                    currentQuestion = 24;
+                } else if (qNum === 23 && value === 'no') {
+                    currentQuestion = 24;
+                } else if (qNum === 24 && value === 'si') {
+                    selectedArticles.push('269I', '269H');
+                    currentQuestion = 25;
+                } else if (qNum === 24 && value === 'no') {
+                    currentQuestion = 25;
+                } else if (qNum === 25 && value === 'si') {
+                    if (!selectedArticles.includes('269H')) selectedArticles.push('269H');
+                    showResults();
+                    return;
+                } else if (qNum === 25 && value === 'no') {
+                    showResults();
+                    return;
+                }
+
+                // Ocultar actual, mostrar siguiente
+                document.getElementById(`q${qNum}`).classList.remove('active');
+                if (currentQuestion <= totalQuestions) {
+                    document.getElementById(`q${currentQuestion}`).classList.add('active');
+                }
+                updateProgress();
+
+                btn.classList.remove('loading');
+                btn.disabled = false;
+                btn.textContent = 'Siguiente';
+            }, 300);
+        }
+
+        function prevQuestion(qNum) {
+            document.getElementById(`q${qNum}`).classList.remove('active');
+            currentQuestion = qNum - 1;
+            document.getElementById(`q${currentQuestion}`).classList.add('active');
+            updateProgress();
+        }
+
+        function showResults() {
+            // Ocultar todas las preguntas
+            for (let i = 1; i <= totalQuestions; i++) {
+                document.getElementById(`q${i}`).classList.remove('active');
+            }
+            document.getElementById('results').classList.add('show');
+            const uniqueArticles = [...new Set(selectedArticles)]; // Eliminar duplicados
+            document.getElementById('selectedArticle').textContent = uniqueArticles.join(', ');
+            document.getElementById('explanation').textContent = `Explicación: El sistema usó reglas IF-THEN para identificar ${uniqueArticles.length > 1 ? 'artículos múltiples' : 'el artículo'}. Consulta un experto legal.`;
+            updateProgress(); // 100%
+        }
+
+        function resetForm() {
+            selectedArticles = [];
+            currentQuestion = 1;
+            document.getElementById('results').classList.remove('show');
+            for (let i = 1; i <= totalQuestions; i++) {
+                document.getElementById(`q${i}`).classList.remove('active');
+                const radios = document.querySelectorAll(`#q${i} input[type="radio"]`);
+                radios.forEach(radio => radio.checked = false);
+            }
+            document.getElementById('q1').classList.add('active');
+            updateProgress();
+        }
+
+        // Inicializar progreso
+        updateProgress();
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
